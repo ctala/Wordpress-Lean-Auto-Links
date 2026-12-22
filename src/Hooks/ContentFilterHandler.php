@@ -76,6 +76,12 @@ final class ContentFilterHandler
             return $content;
         }
 
+        // Guard: other post types are never processed, so there is nothing to look up.
+        $supported_types = (array) get_option('leanautolinks_supported_post_types', ['post', 'page']);
+        if (!in_array(get_post_type($post_id), $supported_types, true)) {
+            return $content;
+        }
+
         // -----------------------------------------------------------------
         // Attempt 1: Object cache (always tried, even without ext cache).
         //            With Redis/Memcached this is sub-millisecond.
@@ -120,21 +126,10 @@ final class ContentFilterHandler
 
         // -----------------------------------------------------------------
         // Attempt 3: Serve original content (always safe, always fast).
-        //            Enqueue the post for background re-caching.
+        //            A page view never creates background work: save_post and
+        //            rule changes are the only events that enqueue a post.
         // -----------------------------------------------------------------
         self::increment_stat('misses');
-
-        // Fire-and-forget: schedule background processing only if Action
-        // Scheduler is available and the post is not already scheduled.
-        if (function_exists('as_enqueue_async_action')) {
-            if (!as_next_scheduled_action('leanautolinks_recache_post', ['post_id' => $post_id], 'leanautolinks')) {
-                as_enqueue_async_action(
-                    'leanautolinks_recache_post',
-                    ['post_id' => $post_id],
-                    'leanautolinks'
-                );
-            }
-        }
 
         return $content;
     }

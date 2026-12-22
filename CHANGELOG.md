@@ -5,6 +5,18 @@ All notable changes to the LeanAutoLinks plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.4] - 2026-12-22
+
+### Fixed
+
+- **Page views no longer create background tasks** -- `ContentFilterHandler` enqueued a `leanautolinks_recache_post` action every time a visitor or bot opened a post without processed content. Post types that are not supported never get processed content, so every visit enqueued them again and the Action Scheduler queue kept growing. A cache miss now only serves the original content. Posts are still enqueued by `save_post`, rule changes and bulk reprocessing.
+- **Unsupported post types are skipped early** -- the content filter returns before querying the cache or the database.
+
+### Upgrade notes
+
+- Published posts that were never processed get their links when they are saved, when a rule changes, or with Reprocess All Posts.
+- Pending `leanautolinks_recache_post` actions from earlier versions still run once.
+
 ## [0.4.3] - 2026-03-24
 
 ### Fixed
@@ -134,6 +146,7 @@ Benchmarked against a production-scale dataset from ecosistemastartup.com:
 | Frontend queries added | 0 | 0 |
 | Memory per job | < 32 MB | Within budget |
 
+[0.4.4]: https://github.com/ctala/Wordpress-Lean-Auto-Links/releases/tag/v0.4.4
 [0.4.3]: https://github.com/ctala/Wordpress-Lean-Auto-Links/releases/tag/v0.4.3
 [0.4.1]: https://github.com/ctala/Wordpress-Lean-Auto-Links/releases/tag/v0.4.1
 [0.4.0]: https://github.com/ctala/Wordpress-Lean-Auto-Links/releases/tag/v0.4.0
