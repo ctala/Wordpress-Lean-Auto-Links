@@ -123,8 +123,8 @@ final class RuleChangeHandler
                 )
             );
 
+            $this->queue_repo->enqueue_many($batch, 'rule_change', self::PRIORITY_RULE_CHANGE);
             foreach ($batch as $post_id) {
-                $this->queue_repo->enqueue((int) $post_id, 'rule_change', self::PRIORITY_RULE_CHANGE);
                 wp_cache_delete("lw_processed:{$post_id}", 'leanautolinks');
                 wp_cache_delete("lw_meta:{$post_id}", 'leanautolinks');
                 $enqueued++;
@@ -179,8 +179,8 @@ final class RuleChangeHandler
                 )
             );
 
+            $this->queue_repo->enqueue_many($batch, 'rule_change', self::PRIORITY_RULE_CHANGE);
             foreach ($batch as $post_id) {
-                $this->queue_repo->enqueue((int) $post_id, 'rule_change', self::PRIORITY_RULE_CHANGE);
                 wp_cache_delete("lw_processed:{$post_id}", 'leanautolinks');
                 wp_cache_delete("lw_meta:{$post_id}", 'leanautolinks');
                 $enqueued++;

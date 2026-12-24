@@ -55,6 +55,46 @@ final class QueueRepository
     }
 
     /**
+     * Enqueue many posts with one INSERT per call.
+     *
+     * A keyword can match thousands of posts: one query per post makes the REST request time out.
+     *
+     * @param array<int|string> $post_ids Post IDs, already limited by the caller.
+     */
+    public function enqueue_many(array $post_ids, string $triggered_by, int $priority): void
+    {
+        global $wpdb;
+
+        $post_ids = array_values(array_unique(array_filter(array_map('intval', $post_ids))));
+        if ($post_ids === []) {
+            return;
+        }
+
+        $rows   = implode(', ', array_fill(0, count($post_ids), "(%d, 'pending', %s, %d, 0, NOW())"));
+        $params = [];
+        foreach ($post_ids as $post_id) {
+            array_push($params, $post_id, $triggered_by, $priority);
+        }
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Safe: table from $wpdb->prefix, values via prepare().
+        $wpdb->query(
+            $wpdb->prepare(
+                "INSERT INTO {$this->table} (post_id, status, triggered_by, priority, attempts, scheduled_at)
+                 VALUES {$rows}
+                 ON DUPLICATE KEY UPDATE
+                    status = 'pending',
+                    triggered_by = VALUES(triggered_by),
+                    priority = LEAST(priority, VALUES(priority)),
+                    attempts = 0,
+                    scheduled_at = NOW(),
+                    processed_at = NULL,
+                    error_log = NULL",
+                ...$params
+            )
+        );
+    }
+
+    /**
      * Get pending posts ordered by priority and scheduled time.
      *
      * @param int $limit Maximum number of posts to return.

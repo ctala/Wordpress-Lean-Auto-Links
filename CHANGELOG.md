@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Editors can manage rules through the REST API** -- `/rules` endpoints now require `edit_others_posts` instead of `manage_options`, so an editor or a limited automation user can add the link of a new page. Queue, exclusions, performance and health endpoints still require `manage_options`. The capability can be changed with the `leanautolinks_rules_capability` filter.
+- **Rule changes enqueue posts in blocks** -- one query per 500 posts instead of one per post, so a rule for a common keyword no longer times out.
 
 ## [0.4.4] - 2026-12-22
 
