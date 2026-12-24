@@ -5,6 +5,12 @@ All notable changes to the LeanAutoLinks plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-24
+
+### Changed
+
+- **Editors can manage rules through the REST API** -- `/rules` endpoints now require `edit_others_posts` instead of `manage_options`, so an editor or a limited automation user can add the link of a new page. Queue, exclusions, performance and health endpoints still require `manage_options`. The capability can be changed with the `leanautolinks_rules_capability` filter.
+
 ## [0.4.4] - 2026-12-22
 
 ### Fixed
@@ -146,6 +152,7 @@ Benchmarked against a production-scale dataset from ecosistemastartup.com:
 | Frontend queries added | 0 | 0 |
 | Memory per job | < 32 MB | Within budget |
 
+[0.5.0]: https://github.com/ctala/Wordpress-Lean-Auto-Links/releases/tag/v0.5.0
 [0.4.4]: https://github.com/ctala/Wordpress-Lean-Auto-Links/releases/tag/v0.4.4
 [0.4.3]: https://github.com/ctala/Wordpress-Lean-Auto-Links/releases/tag/v0.4.3
 [0.4.1]: https://github.com/ctala/Wordpress-Lean-Auto-Links/releases/tag/v0.4.1

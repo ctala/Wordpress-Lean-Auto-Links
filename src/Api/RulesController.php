@@ -33,6 +33,17 @@ final class RulesController extends RestController
         $this->handler = $handler;
     }
 
+    /**
+     * Rules can be managed by editors, not only administrators.
+     *
+     * The queue, exclusions, performance and health endpoints keep requiring manage_options.
+     */
+    public function check_permissions(\WP_REST_Request $request): bool
+    {
+        /** Filters the capability required to manage rules through the REST API. */
+        return current_user_can((string) apply_filters('leanautolinks_rules_capability', 'edit_others_posts'));
+    }
+
     public function register_routes(): void
     {
         // Collection: list + create.
