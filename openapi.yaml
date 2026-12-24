@@ -10,7 +10,8 @@ info:
     ## Authentication
 
     All endpoints require WordPress Application Passwords using HTTP Basic Auth.
-    The authenticated user must have the `manage_options` capability.
+    The authenticated user must have the `edit_others_posts` capability for `/rules`
+    and `manage_options` for every other endpoint.
 
     ```bash
     curl -u "admin:xxxx xxxx xxxx xxxx xxxx xxxx" \

@@ -8,7 +8,7 @@
 |---|---|
 | Base URL | `/wp-json/leanautolinks/v1/` |
 | Auth | HTTP Basic with WordPress Application Passwords |
-| Required capability | `manage_options` |
+| Required capability | `edit_others_posts` for `/rules`, `manage_options` for the rest |
 | Content-Type | `application/json` |
 | Pagination | `page` & `per_page` params; `X-WP-Total` / `X-WP-TotalPages` headers |
 | Rate limit | None (server-limited) |
@@ -380,7 +380,7 @@ All errors return consistent JSON:
 | 201 | Created | Extract `id` from response |
 | 400 | Bad request | Fix parameters and retry |
 | 401 | Unauthorized | Check Application Password |
-| 403 | Forbidden | User lacks `manage_options` capability |
+| 403 | Forbidden | User lacks the required capability |
 | 404 | Not found | Resource doesn't exist |
 | 500 | Server error | Retry with exponential backoff |
 
